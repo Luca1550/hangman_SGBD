@@ -44,6 +44,13 @@ app.whenReady().then(() => {
         if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
 });
-app.on('window-all-closed', function () {
+app.on('before-quit', async (event) => {
+    event.preventDefault();
+    await prisma.$disconnect();
+    app.exit(0);
+});
+
+app.on('window-all-closed', async function () {
+    await prisma.$disconnect();
     app.quit();
 });
